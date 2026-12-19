@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#050714">
+  <meta name="description" content="Pilot the last lightship through five collapsing sectors in this fast neon survival game.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23050714'/%3E%3Cpath d='M32 9 51 49 32 41 13 49Z' fill='%2379f8ff'/%3E%3Ccircle cx='32' cy='34' r='6' fill='%23fff'/%3E%3C/svg%3E">
+  <title>Neon Rift: Last Light</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main id="app">
+    <header>
+      <button id="brand" class="brand" type="button" aria-label="Neon Rift: Last Light">NEON <span>RIFT</span><small>LAST LIGHT</small></button>
+      <div class="sector" aria-live="polite">
+        <span id="sector-name">SECTOR 1 · AWAKENING</span>
+        <div id="sector-dots" aria-label="Sector progress"><i class="active"></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="stats" aria-live="polite"><span>SCORE <b id="score">0</b></span><span>BEST <b id="best">0</b></span></div>
+      <button id="help" class="icon" type="button" aria-label="Show controls" aria-expanded="true">?</button>
+      <button id="mute" class="icon" type="button" aria-label="Mute music and sound" aria-pressed="false">♫</button>
+      <button id="pause" class="icon" type="button" aria-label="Pause game">Ⅱ</button>
+    </header>
+
+    <section class="stage" aria-label="Neon Rift game area">
+      <canvas id="game" width="960" height="540"></canvas>
+      <aside id="tutorial" class="tutorial" aria-live="polite">
+        <strong>STAY ON THE GLOWING TRACK</strong>
+        <div class="controls" aria-hidden="true"><span class="key">A</span><span class="key arrow">←</span><span class="ship-icon">◆</span><span class="key arrow">→</span><span class="key">D</span></div>
+        <p>Keyboard, mouse, tap, or drag</p>
+        <div class="legend"><span><i class="hazard">◆</i> AVOID</span><span><i class="energy">◆</i> ENERGY</span><span><i class="shield">○</i> SHIELD</span></div>
+      </aside>
+      <div id="sector-card" class="sector-card" aria-live="assertive">
+        <span id="sector-kicker">SECTOR 1</span><h1 id="sector-title">AWAKENING</h1><p id="sector-objective">Survive the debris field</p>
+      </div>
+      <div id="message" class="message">
+        <p id="eyebrow">RUN ENDED</p><h1 id="message-title">The rift won this time.</h1><p id="message-copy">Reach the final gate and restore the Last Light.</p>
+        <div class="run-stats"><span>SECTOR <b id="final-sector">1/5</b></span><span>SHARDS <b id="final-shards">0</b></span></div>
+        <button id="replay" class="primary" type="button">TRY AGAIN</button>
+      </div>
+    </section>
+
+    <footer>
+      <div class="hull" aria-label="Ship hull"><span>HULL</span><div id="hearts"><i></i><i></i><i></i></div></div>
+      <div class="mission"><span id="objective">SURVIVE THE DEBRIS FIELD</span><div class="progress"><i id="progress-bar"></i></div></div>
+      <div class="combo"><span>ENERGY</span><b><em id="shards">0</em> · <i id="multiplier">×1</i></b></div>
+    </footer>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
