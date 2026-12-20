@@ -4,17 +4,49 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#050714">
-  <meta name="description" content="Pilot the last lightship through five collapsing sectors in this fast neon survival game.">
+  <title>Neon Rift: Last Light – Five-Lane Space Survival Game</title>
+  <meta name="description" content="Pilot the Last Light through five sectors in this free browser game. Dodge drones and laser strikes, collect energy shards and shield your ship.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://neon-rift-xi.vercel.app/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Neon Rift: Last Light">
+  <meta property="og:title" content="Neon Rift: Last Light – Five-Lane Space Survival Game">
+  <meta property="og:description" content="Pilot the Last Light through five sectors in this free browser game. Dodge drones and laser strikes, collect energy shards and shield your ship.">
+  <meta property="og:url" content="https://neon-rift-xi.vercel.app/">
+  <meta property="og:image" content="https://neon-rift-xi.vercel.app/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A lightship on the five lanes of the Awakening sector">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Neon Rift: Last Light – Five-Lane Space Survival Game">
+  <meta name="twitter:description" content="Pilot the Last Light through five sectors in this free browser game. Dodge drones and laser strikes, collect energy shards and shield your ship.">
+  <meta name="twitter:image" content="https://neon-rift-xi.vercel.app/share.jpg">
+  <meta name="twitter:image:alt" content="A lightship on the five lanes of the Awakening sector">
+  <link rel="modulepreload" href="app.js">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "Neon Rift: Last Light",
+  "url": "https://neon-rift-xi.vercel.app/",
+  "description": "Pilot the Last Light through five sectors in this free browser game. Dodge drones and laser strikes, collect energy shards and shield your ship.",
+  "image": "https://neon-rift-xi.vercel.app/share.jpg",
+  "genre": "Arcade",
+  "gamePlatform": "Web browser",
+  "inLanguage": "en",
+  "isAccessibleForFree": true,
+  "playMode": "https://schema.org/SinglePlayer"
+}
+  </script>
   <meta name="google-site-verification" content="BFFcF52kqbMi88Cwk_ih4GD5d33PTTAX5DOAUtv96UY">
   <meta name="google-adsense-account" content="ca-pub-4049662098933376">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <title>Neon Rift: Last Light</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <main id="app">
     <header>
-      <button id="brand" class="brand" type="button" aria-label="Neon Rift: Last Light">NEON <span>RIFT</span><small>LAST LIGHT</small></button>
+      <h1 id="brand" class="brand">NEON <span>RIFT</span><small>LAST LIGHT</small></h1>
       <div class="sector" aria-live="polite">
         <span id="sector-name">SECTOR 1 · AWAKENING</span>
         <div id="sector-dots" aria-label="Sector progress"><i class="active"></i><i></i><i></i><i></i><i></i></div>
@@ -26,7 +58,7 @@
     </header>
 
     <section class="stage" aria-label="Neon Rift game area">
-      <canvas id="game" width="960" height="540"></canvas>
+      <canvas id="game" width="960" height="540" aria-label="Neon Rift. Dodge hazards with A and D, the arrow keys or touch.">Pilot the lightship through five sectors. <a href="about.html">Read the flight guide</a>.</canvas>
       <aside id="tutorial" class="tutorial" aria-live="polite">
         <strong>STAY ON THE GLOWING TRACK</strong>
         <div class="controls" aria-hidden="true"><span class="key">A</span><span class="key arrow">←</span><span class="ship-icon">◆</span><span class="key arrow">→</span><span class="key">D</span></div>
@@ -34,10 +66,10 @@
         <div class="legend"><span><i class="hazard">◆</i> AVOID</span><span><i class="energy">◆</i> ENERGY</span><span><i class="shield">○</i> SHIELD</span></div>
       </aside>
       <div id="sector-card" class="sector-card" aria-live="assertive">
-        <span id="sector-kicker">SECTOR 1</span><h1 id="sector-title">AWAKENING</h1><p id="sector-objective">Survive the debris field</p>
+        <span id="sector-kicker">SECTOR 1</span><h2 id="sector-title">AWAKENING</h2><p id="sector-objective">Survive the debris field</p>
       </div>
       <div id="message" class="message">
-        <p id="eyebrow">RUN ENDED</p><h1 id="message-title">The rift won this time.</h1><p id="message-copy">Reach the final gate and restore the Last Light.</p>
+        <p id="eyebrow">RUN ENDED</p><h2 id="message-title">The rift won this time.</h2><p id="message-copy">Reach the final gate and restore the Last Light.</p>
         <div class="run-stats"><span>SECTOR <b id="final-sector">1/5</b></span><span>SHARDS <b id="final-shards">0</b></span></div>
         <button id="replay" class="primary" type="button">TRY AGAIN</button>
       </div>
