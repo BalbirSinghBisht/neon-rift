@@ -14,6 +14,7 @@ assert.equal(isNewBest(11,10),true);
 assert.equal(laneCenter(2,960),480);
 assert.equal(circleRectHit({x:5,y:5,r:3},{x:7,y:4,w:4,h:4}),true);
 assert.equal(circleRectHit({x:0,y:0,r:2},{x:5,y:5,w:4,h:4}),false);
+assert.match(readFileSync('./dist/index.html','utf8'),/<button id="start"[^>]*>START GAME<\/button>/);
 const pages=['index.html','about.html','privacy.html','terms.html','contact.html'];
 for(const page of pages){const html=readFileSync(`./dist/${page}`,'utf8');assert.match(html,/<title>[^<]+<\/title>/);assert.match(html,/href="privacy\.html"/);assert.match(html,/href="contact\.html"/)}
 assert.equal(readFileSync('./dist/ads.txt','utf8').trim(),'google.com, pub-4049662098933376, DIRECT, f08c47fec0942fa0');

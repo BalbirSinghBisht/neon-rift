@@ -53,9 +53,9 @@
         <div id="sector-dots" aria-label="Sector progress"><i class="active"></i><i></i><i></i><i></i><i></i></div>
       </div>
       <div class="stats" aria-live="polite"><span>SCORE <b id="score">0</b></span><span>BEST <b id="best">0</b></span></div>
-      <button id="help" class="icon" type="button" aria-label="Show controls" aria-expanded="true">?</button>
+      <button id="help" disabled class="icon" type="button" aria-label="Show controls" aria-expanded="true">?</button>
       <button id="mute" class="icon" type="button" aria-label="Mute music and sound" aria-pressed="false">♫</button>
-      <button id="pause" class="icon" type="button" aria-label="Pause game">Ⅱ</button>
+      <button id="pause" disabled class="icon" type="button" aria-label="Pause game">Ⅱ</button>
     </header>
 
     <section class="stage" aria-label="Neon Rift game area">
@@ -65,6 +65,7 @@
         <div class="controls" aria-hidden="true"><span class="key">A</span><span class="key arrow">←</span><span class="ship-icon">◆</span><span class="key arrow">→</span><span class="key">D</span></div>
         <p>Keyboard, mouse, tap, or drag</p>
         <div class="legend"><span><i class="hazard">◆</i> AVOID</span><span><i class="energy">◆</i> ENERGY</span><span><i class="shield">○</i> SHIELD</span></div>
+        <button id="start" class="primary" type="button">START GAME</button>
       </aside>
       <div id="sector-card" class="sector-card" aria-live="assertive">
         <span id="sector-kicker">SECTOR 1</span><h2 id="sector-title">AWAKENING</h2><p id="sector-objective">Survive the debris field</p>

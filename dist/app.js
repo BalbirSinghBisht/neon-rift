@@ -3,15 +3,16 @@ import{initSDK,gameplayStart,gameplayStop,midgameAd}from'./sdk.js';
 
 const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d'),stage=document.querySelector('.stage');
 const scoreEl=document.querySelector('#score'),bestEl=document.querySelector('#best'),tutorial=document.querySelector('#tutorial'),message=document.querySelector('#message'),sectorCard=document.querySelector('#sector-card');
+const startButton=document.querySelector('#start');
 const W=960,H=540,LANES=5,TAU=Math.PI*2,dpr=Math.min(devicePixelRatio||1,2);
 canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
 
 const sectors=[
-  {name:'AWAKENING',objective:'SURVIVE THE DEBRIS FIELD',duration:17,color:'#79f8ff',kind:'rocks'},
-  {name:'FRACTURE',objective:'THREAD THE BROKEN GATES',duration:19,color:'#ff5ca8',kind:'walls'},
-  {name:'HUNTERS',objective:'EVADE THE RIFT DRONES',duration:20,color:'#ffd166',kind:'drones'},
-  {name:'STORM',objective:'DODGE THE ION STRIKES',duration:21,color:'#a970ff',kind:'lasers'},
-  {name:'LAST LIGHT',objective:'SEAL THE HEART OF THE RIFT',duration:24,color:'#58f0ad',kind:'final'}
+  {name:'AWAKENING',objective:'SURVIVE THE DEBRIS FIELD',duration:17,color:'#79f8ff',kind:'rocks',speed:215,interval:.8},
+  {name:'FRACTURE',objective:'THREAD THE BROKEN GATES',duration:19,color:'#ff5ca8',kind:'walls',speed:240,interval:1.05},
+  {name:'HUNTERS',objective:'EVADE THE RIFT DRONES',duration:20,color:'#ffd166',kind:'drones',speed:265,interval:.87},
+  {name:'STORM',objective:'DODGE THE ION STRIKES',duration:21,color:'#a970ff',kind:'lasers',speed:0,interval:1.15},
+  {name:'LAST LIGHT',objective:'SEAL THE HEART OF THE RIFT',duration:24,color:'#58f0ad',kind:'final',speed:271,interval:.92}
 ];
 const stars=Array.from({length:86},(_,i)=>({x:(i*347)%W,y:(i*191)%H,z:.25+(i%7)/7,s:1+i%3}));
 let ship,hazards,pickups,particles,sectorIndex,sectorTime,spawnTimer,pickupTimer,score,shards,combo,comboTimer,running,paused,transition,shake,last,dragging,muted=false,adMuted=false;
@@ -30,18 +31,49 @@ function ensureAudio(){if(muted||!AudioEngine)return;if(!audio){audio=new AudioE
 function burst(x,y,color,count=18,speed=170){for(let i=0;i<count;i++){const a=Math.random()*TAU,v=speed*(.35+Math.random());particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:.35+Math.random()*.45,max:.8,size:2+Math.random()*5,color})}}
 function hideTutorial(){tutorial.classList.add('hidden');document.querySelector('#help').setAttribute('aria-expanded','false')}
 function showTutorial(){tutorial.classList.remove('hidden');document.querySelector('#help').setAttribute('aria-expanded','true')}
-function updateHud(){scoreEl.textContent=Math.floor(score).toLocaleString();bestEl.textContent=Math.max(storage.get('rift-best'),Math.floor(score)).toLocaleString();document.querySelector('#shards').textContent=shards;document.querySelector('#multiplier').textContent=`×${1+Math.floor(combo/3)}`;document.querySelector('#objective').textContent=sectors[sectorIndex]?.objective||'RIFT SEALED';document.querySelector('#progress-bar').style.width=`${Math.min(100,sectorTime/(sectors[sectorIndex]?.duration||1)*100)}%`;document.querySelector('#sector-name').textContent=sectors[sectorIndex]?`SECTOR ${sectorIndex+1} · ${sectors[sectorIndex].name}`:'MISSION COMPLETE';document.querySelectorAll('#sector-dots i').forEach((dot,i)=>{dot.classList.toggle('done',i<sectorIndex);dot.classList.toggle('active',i===sectorIndex)});document.querySelectorAll('#hearts i').forEach((heart,i)=>heart.classList.toggle('lost',i>=ship.hull))}
-function showSector(){const s=sectors[sectorIndex];document.querySelector('#sector-kicker').textContent=`SECTOR ${sectorIndex+1}`;document.querySelector('#sector-title').textContent=s.name;document.querySelector('#sector-objective').textContent=s.objective.toLowerCase();sectorCard.style.color=s.color;sectorCard.classList.remove('show');void sectorCard.offsetWidth;sectorCard.classList.add('show');transition=1.8;updateHud()}
-function startRun(){ship={lane:2,x:laneX(2,445),target:laneX(2,445),y:445,r:23,hull:3,shield:0,inv:0};hazards=[];pickups=[];particles=[];sectorIndex=0;sectorTime=0;spawnTimer=2.3;pickupTimer=4;score=0;shards=0;combo=0;comboTimer=0;shake=0;running=true;paused=false;dragging=false;message.classList.remove('show');document.querySelector('#pause').textContent='Ⅱ';showTutorial();showSector();updateHud();gameplayStart()}
+function updateHud(){scoreEl.textContent=Math.floor(score).toLocaleString();bestEl.textContent=Math.max(storage.get('rift-best'),Math.floor(score)).toLocaleString();document.querySelector('#shards').textContent=shards;document.querySelector('#multiplier').textContent=`×${1+Math.floor(combo/3)}`;document.querySelector('#objective').textContent=sectors[sectorIndex]?.objective||'RIFT SEALED';document.querySelector('#progress-bar').style.width=`${sectors[sectorIndex]?Math.min(100,sectorTime/sectors[sectorIndex].duration*100):100}%`;document.querySelector('#sector-name').textContent=sectors[sectorIndex]?`SECTOR ${sectorIndex+1} · ${sectors[sectorIndex].name}`:'MISSION COMPLETE';document.querySelectorAll('#sector-dots i').forEach((dot,i)=>{dot.classList.toggle('done',i<sectorIndex);dot.classList.toggle('active',i===sectorIndex)});document.querySelectorAll('#hearts i').forEach((heart,i)=>heart.classList.toggle('lost',i>=ship.hull))}
+function showSector(){const s=sectors[sectorIndex];document.querySelector('#sector-kicker').textContent=`SECTOR ${sectorIndex+1}`;document.querySelector('#sector-title').textContent=s.name;document.querySelector('#sector-objective').textContent=s.objective.toLowerCase();sectorCard.style.color=s.color;sectorCard.classList.remove('show');void sectorCard.offsetWidth;sectorCard.classList.add('show');transition=1.85;spawnTimer=0;updateHud()}
+function resetRun(){ship={lane:2,x:laneX(2,445),target:laneX(2,445),y:445,r:23,hull:3,shield:0,inv:0};hazards=[];pickups=[];particles=[];sectorIndex=0;sectorTime=0;pickupTimer=4;score=0;shards=0;combo=0;comboTimer=0;shake=0;running=false;paused=false;dragging=false;updateHud()}
+function startRun(){
+  resetRun();
+  running=true;
+  startButton.hidden=true;
+  document.querySelector('#help').disabled=false;
+  document.querySelector('#pause').disabled=false;
+  hideTutorial();
+  message.classList.remove('show');document.querySelector('#pause').textContent='Ⅱ';showSector();gameplayStart()}
 function finish(victory=false){if(!running)return;running=false;gameplayStop();const final=Math.floor(score),previous=storage.get('rift-best');storage.set('rift-best',Math.max(previous,final));bestEl.textContent=Math.max(previous,final).toLocaleString();document.querySelector('#eyebrow').textContent=victory?'RIFT SEALED':'RUN ENDED';document.querySelector('#message-title').textContent=victory?'The Last Light burns again.':isNewBest(final,previous)?'New flight record!':'The rift won this time.';document.querySelector('#message-copy').textContent=victory?'All five sectors cleared. Your signal reached the stars.':'Collect energy, protect your hull, and reach the final gate.';document.querySelector('#final-sector').textContent=victory?'5/5':`${Math.min(5,sectorIndex+1)}/5`;document.querySelector('#final-shards').textContent=shards;document.querySelector('#replay').textContent=victory?'FLY AGAIN':'TRY AGAIN';message.classList.add('show');victory?(tone(523,.18,.14,'triangle'),tone(659,.22,.13,'triangle',.16),tone(784,.5,.12,'triangle',.34)):tone(92,.55,.16,'sawtooth');if(victory)burst(W/2,H/2,'#79f8ff',80,260)}
 function moveTo(lane){if(!running||paused)return;ensureAudio();ship.lane=clamp(lane,0,LANES-1);ship.target=laneX(ship.lane,ship.y);hideTutorial();tone(280+ship.lane*35,.045,.055,'triangle')}
 function damage(){if(ship.inv>0)return;if(ship.shield){ship.shield=0;ship.inv=1;burst(ship.x,ship.y,'#58f0ad',28,230);tone(420,.18,.14,'sine');return}ship.hull--;ship.inv=1.35;combo=0;shake=14;burst(ship.x,ship.y,'#ff557d',32,260);noise(.18,.13);tone(95,.28,.15,'sawtooth');updateHud();if(ship.hull<=0)finish()}
 function collect(p){p.dead=true;if(p.type==='shield'){ship.shield=1;burst(p.x,p.y,'#58f0ad',22,170);tone(520,.12,.1,'sine');tone(780,.18,.08,'triangle',.08)}else{shards++;combo=Math.min(15,combo+1);comboTimer=4.5;score+=12*(1+Math.floor(combo/3));burst(p.x,p.y,'#79f8ff',14,140);tone(620+combo*18,.09,.09,'triangle')}updateHud()}
 function randomLane(except=-1){let lane=Math.floor(Math.random()*LANES);if(lane===except)lane=(lane+1+Math.floor(Math.random()*(LANES-1)))%LANES;return lane}
-function spawnHazard(){const s=sectors[sectorIndex],speed=175+sectorIndex*24+sectorTime*1.9,add=(type,lane,extra={})=>hazards.push({type,lane,y:-55,vy:speed,age:0,phase:Math.random()*TAU,...extra});if(s.kind==='rocks'){add('rock',randomLane())}else if(s.kind==='walls'){const gap=randomLane();for(let lane=0;lane<LANES;lane++)if(lane!==gap&&Math.random()<.6)add('wall',lane)}else if(s.kind==='drones'){add('drone',randomLane());if(Math.random()>.58)add('rock',randomLane())}else if(s.kind==='lasers'){hazards.push({type:'laser',lane:randomLane(),age:0,warning:1.05,active:.65})}else{const roll=Math.random();if(roll<.33){const gap=randomLane();for(let lane=0;lane<LANES;lane++)if(lane!==gap)add('wall',lane,{vy:speed+35})}else if(roll<.68)add('drone',randomLane(),{vy:speed+45});else hazards.push({type:'laser',lane:randomLane(),age:0,warning:.8,active:.7})}}
+function spawnHazard(){
+  const s=sectors[sectorIndex],speed=s.speed+sectorTime*1.9;
+  const add=(type,lane,extra={})=>hazards.push({type,lane,y:sectorTime===0?70:-55,vy:speed,age:0,phase:Math.random()*TAU,...extra});
+  if(s.kind==='rocks'){
+    const lane=sectorTime===0?ship.lane:randomLane();
+    add('rock',lane);
+    add('rock',randomLane(lane));
+  }else if(s.kind==='walls'){
+    const gap=randomLane(ship.lane),secondGap=sectorTime<s.duration/2?randomLane(gap):gap;
+    for(let lane=0;lane<LANES;lane++)if(lane!==gap&&lane!==secondGap)add('wall',lane);
+  }else if(s.kind==='drones'){
+    const lane=randomLane();
+    add('drone',lane);
+    add('rock',randomLane(lane));
+  }else if(s.kind==='lasers'){
+    for(const lane of [ship.lane,randomLane(ship.lane)])hazards.push({type:'laser',lane,age:0,warning:.95,active:.65});
+  }else{const roll=Math.random();if(roll<.33){const gap=randomLane();for(let lane=0;lane<LANES;lane++)if(lane!==gap)add('wall',lane,{vy:speed+35})}else if(roll<.68)add('drone',randomLane(),{vy:speed+45});else hazards.push({type:'laser',lane:randomLane(),age:0,warning:.8,active:.7})}}
 function spawnPickup(){const shield=ship.shield===0&&Math.random()<.17;pickups.push({type:shield?'shield':'shard',lane:randomLane(),y:-30,vy:150+sectorIndex*17,age:0,dead:false})}
-function nextSector(){hazards=[];pickups=[];sectorIndex++;sectorTime=0;if(sectorIndex>=sectors.length){score+=1000+ship.hull*250+shards*20;updateHud();finish(true);return}ship.hull=Math.min(3,ship.hull+1);spawnTimer=2;pickupTimer=2.8;showSector();tone(392,.14,.1,'triangle');tone(523,.25,.09,'triangle',.14)}
-function update(dt){if(!running||paused)return;ship.inv=Math.max(0,ship.inv-dt);ship.x+=(ship.target-ship.x)*Math.min(1,dt*13);shake*=Math.pow(.01,dt);if(transition>0){transition-=dt;return}sectorTime+=dt;score+=dt*(8+sectorIndex*2)*(1+Math.floor(combo/3)*.25);comboTimer-=dt;if(comboTimer<=0&&combo>0){combo=Math.max(0,combo-1);comboTimer=.7}spawnTimer-=dt;pickupTimer-=dt;if(spawnTimer<=0){spawnHazard();const base=[.88,1.18,1.05,1.32,.92][sectorIndex];spawnTimer=Math.max(.48,base-sectorTime*.009)}if(pickupTimer<=0){spawnPickup();pickupTimer=2.4+Math.random()*1.7}
+function nextSector(){hazards=[];pickups=[];sectorIndex++;sectorTime=0;if(sectorIndex>=sectors.length){score+=1000+ship.hull*250+shards*20;updateHud();finish(true);return}ship.hull=Math.min(3,ship.hull+1);pickupTimer=2.8;showSector();tone(392,.14,.1,'triangle');tone(523,.25,.09,'triangle',.14)}
+function update(dt){if(!running||paused)return;ship.inv=Math.max(0,ship.inv-dt);ship.x+=(ship.target-ship.x)*Math.min(1,dt*13);shake*=Math.pow(.01,dt);if(transition>0){transition-=dt;return}
+  spawnTimer-=dt;
+  if(spawnTimer<=0){
+    spawnHazard();
+    spawnTimer=Math.max(.48,sectors[sectorIndex].interval-sectorTime*.009);
+  }
+  sectorTime+=dt;
+  score+=dt*(8+sectorIndex*2)*(1+Math.floor(combo/3)*.25);comboTimer-=dt;if(comboTimer<=0&&combo>0){combo=Math.max(0,combo-1);comboTimer=.7}pickupTimer-=dt;if(pickupTimer<=0){spawnPickup();pickupTimer=2.4+Math.random()*1.7}
   for(const h of hazards){h.age+=dt;if(h.type!=='laser')h.y+=h.vy*dt;else if(h.age>h.warning&&h.age<h.warning+h.active&&Math.abs(ship.x-laneX(h.lane,ship.y))<roadBounds(ship.y).width/LANES*.38)damage()}
   for(const p of pickups){p.age+=dt;p.y+=p.vy*dt;p.x=laneX(p.lane,p.y);if(!p.dead&&Math.hypot(ship.x-p.x,ship.y-p.y)<ship.r+18)collect(p)}
   for(const h of hazards)if(h.type!=='laser'&&!h.hit&&circleRectHit({x:ship.x,y:ship.y,r:ship.r},objectRect(h))){h.hit=true;damage()}
@@ -60,11 +92,12 @@ function draw(now){ctx.save();if(shake>0)ctx.translate((Math.random()-.5)*shake,
 
 function actAt(clientX,clientY){const p=canvasPoint(clientX,clientY,canvas.getBoundingClientRect(),W,H),r=roadBounds(ship.y),lane=Math.floor((p.x-r.left)/r.width*LANES);moveTo(lane)}
 canvas.addEventListener('pointerdown',e=>{dragging=true;canvas.setPointerCapture?.(e.pointerId);actAt(e.clientX,e.clientY)});canvas.addEventListener('pointermove',e=>{if(dragging)actAt(e.clientX,e.clientY)});canvas.addEventListener('pointerup',()=>dragging=false);canvas.addEventListener('pointercancel',()=>dragging=false);
-addEventListener('keydown',e=>{if(e.target.closest?.('a,button')&&['Space','Enter'].includes(e.code))return;if(['ArrowLeft','ArrowRight','KeyA','KeyD','Space','Enter'].includes(e.code))e.preventDefault();if(e.repeat)return;if(e.code==='ArrowLeft'||e.code==='KeyA')moveTo(ship.lane-1);if(e.code==='ArrowRight'||e.code==='KeyD')moveTo(ship.lane+1);if((e.code==='Space'||e.code==='Enter')&&!running)document.querySelector('#replay').click()});
+addEventListener('keydown',e=>{if(e.target.closest?.('a,button')&&['Space','Enter'].includes(e.code))return;if(['ArrowLeft','ArrowRight','KeyA','KeyD','Space','Enter'].includes(e.code))e.preventDefault();if(e.repeat)return;if(e.code==='ArrowLeft'||e.code==='KeyA')moveTo(ship.lane-1);if(e.code==='ArrowRight'||e.code==='KeyD')moveTo(ship.lane+1);if((e.code==='Space'||e.code==='Enter')&&!running)(startButton.hidden?document.querySelector('#replay'):startButton).click()});
+startButton.addEventListener('click',()=>{ensureAudio();startRun()});
 document.querySelector('#help').addEventListener('click',()=>tutorial.classList.contains('hidden')?showTutorial():hideTutorial());
 document.querySelector('#mute').addEventListener('click',e=>{muted=!muted;if(!muted)ensureAudio();syncAudio();e.currentTarget.textContent=muted?'×':'♫';e.currentTarget.setAttribute('aria-label',muted?'Enable music and sound':'Mute music and sound');e.currentTarget.setAttribute('aria-pressed',String(muted))});
 document.querySelector('#pause').addEventListener('click',()=>{if(!running)return;paused=!paused;document.querySelector('#pause').textContent=paused?'▶':'Ⅱ';paused?gameplayStop():gameplayStart();document.querySelector('#eyebrow').textContent='FLIGHT PAUSED';document.querySelector('#message-title').textContent='The rift can wait.';document.querySelector('#message-copy').textContent='Your run is safe. Resume when ready.';document.querySelector('#final-sector').textContent=`${sectorIndex+1}/5`;document.querySelector('#final-shards').textContent=shards;document.querySelector('#replay').textContent='RESUME';message.classList.toggle('show',paused)});
 document.querySelector('#replay').addEventListener('click',async()=>{ensureAudio();if(paused){paused=false;document.querySelector('#pause').textContent='Ⅱ';message.classList.remove('show');gameplayStart();return}const button=document.querySelector('#replay');button.disabled=true;await midgameAd(v=>{adMuted=v;syncAudio()});button.disabled=false;startRun()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!paused)document.querySelector('#pause').click()});
 function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;update(dt);draw(now);requestAnimationFrame(loop)}
-new ResizeObserver(fitCanvas).observe(stage);fitCanvas();await initSDK().catch(()=>false);startRun();last=performance.now();requestAnimationFrame(loop);
+new ResizeObserver(fitCanvas).observe(stage);fitCanvas();resetRun();await initSDK().catch(()=>false);last=performance.now();requestAnimationFrame(loop);
