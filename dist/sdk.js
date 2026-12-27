@@ -12,7 +12,7 @@ export async function initSDK(){
 export const gameplayStart=()=>ready&&window.CrazyGames.SDK.game.gameplayStart();
 export const gameplayStop=()=>ready&&window.CrazyGames.SDK.game.gameplayStop();
 export async function midgameAd(onMute=()=>{}){
-  if(!ready)return;
+  if(!ready)return window.betweenRounds?.(onMute);
   gameplayStop();
   await new Promise(resolve=>{
     let finished=false;
