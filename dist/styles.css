@@ -16,6 +16,35 @@ footer{bottom:max(18px,env(safe-area-inset-bottom));display:grid;grid-template-c
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 .site-links{position:absolute;right:0;bottom:calc(100% + 7px);display:flex;gap:7px;padding:3px 7px;border:1px solid #29314e;border-radius:10px;background:#080b17dd;backdrop-filter:blur(10px)}.site-links a{min-height:24px;display:inline-flex;align-items:center;padding-inline:3px;color:#b7c0dd;font-size:.75rem;font-weight:750;text-decoration:none}.site-links a:hover,.site-links a:focus-visible{color:#79f8ff;text-decoration:underline;text-underline-offset:3px}.site-links a:focus-visible{outline:2px solid #79f8ff;outline-offset:3px}@media(max-width:760px){.site-links{right:0;gap:3px;padding-inline:4px}.site-links a{font-size:.72rem}}
 @media(max-width:350px){.brand{font-size:.86rem}.mission{min-width:0}.legend{gap:5px}}
+
+/* Flight deck: restrained instrument panels and a deeper track with physical lighting. */
+:root { background:#071014; color:#f0f2ed; }
+body { background:radial-gradient(ellipse at 50% -30%,#253b3a 0,transparent 56%),linear-gradient(160deg,#101817,#070a0c 72%); }
+body::before { display:none; }
+header { width:calc(100% - 48px); }
+.brand { text-shadow:none; }
+.brand span { color:#b6d7c7; }
+.brand small { color:#a2aaa0; }
+.sector { color:#d3d9d1; }
+.stats span,.icon { border-color:#3c4742; border-radius:8px; background:#18211e; box-shadow:inset 0 1px #ffffff0d,0 3px 8px #0004; }
+.icon:hover { border-color:#b6d7c7; }
+.icon:focus-visible,.brand:focus-visible { outline-color:#e3c47d; }
+.stage { border-color:#3a4944; border-radius:14px; background:linear-gradient(180deg,#25332d 0,#131b18 42%,#0a0d0c 100%); box-shadow:inset 0 1px #ffffff12,0 20px 55px #0009; }
+.stage::before { box-shadow:inset 0 0 0 1px #ffffff0a,inset 0 -80px 120px #0005; }
+.tutorial,.message { border:1px solid #48534a; border-radius:10px; background:linear-gradient(145deg,#222923f5,#111713f5); box-shadow:0 18px 48px #0008; backdrop-filter:blur(10px); }
+.tutorial strong,.message h2 { text-shadow:none; }
+.controls .key { border-color:#60695e; border-radius:5px; background:#353a32; box-shadow:0 3px 0 #171a16; }
+.legend { border-color:#3b463d; color:#c6cec3; }
+.primary { border-radius:7px; background:#d6b56f; color:#201d15; box-shadow:0 4px 0 #806a3f; }
+.primary:hover { filter:brightness(1.05); box-shadow:0 5px 0 #806a3f; }
+footer .hull,footer .combo,footer .mission { border-color:#3b463f; border-radius:9px; background:linear-gradient(145deg,#1c2520,#111713); box-shadow:inset 0 1px #ffffff0d,0 6px 17px #0005; }
+.mission>span { color:#d2d8cd; }
+.progress { background:#303831; }
+.progress i { background:linear-gradient(90deg,#8fbba2,#d6b56f); box-shadow:none; }
+.site-links { border-color:#3b463f; border-radius:7px; background:#111713ee; }
+.site-links a { color:#d4d9d0; }
+.site-links a:hover,.site-links a:focus-visible { color:#e3c47d; }
+@media (prefers-reduced-motion:reduce) { body::before { animation:none; } }
 @media(max-height:500px){.message.show{z-index:9;padding:8px}.stage:has(.message.show)~footer>:not(nav){visibility:hidden}.stage:has(.message.show)~footer nav{bottom:0}.message h2{font-size:1.8rem;margin:6px auto}.run-stats,.primary{margin-top:8px}}
 
 .tutorial:has(#start:not([hidden])){top:50%;transform:translate(-50%,-50%);padding:20px}
